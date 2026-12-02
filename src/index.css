@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "BundledNotoMyanmar";
+  src: url("../assets/fonts/NotoSansMyanmar-Regular.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  body {
+    font-family: "Plus Jakarta Sans", "BundledNotoMyanmar", system-ui, -apple-system, sans-serif;
+    background-color: #0b0e14;
+    color: #f1f5f9;
+  }
+
+  code, pre, .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+.myanmar-opentype {
+  font-feature-settings: "kern" 1, "liga" 1, "clig" 1, "ccmp" 1, "blwm" 1, "abvm" 1, "dist" 1;
+  font-variant-ligatures: common-ligatures contextual;
+  text-rendering: optimizeLegibility;
+}

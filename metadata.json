@@ -1,0 +1,6 @@
+{
+  "name": "Myanmar Unicode Mod Studio",
+  "description": "Companion configurator, OpenType font tester, and Android build reference for the LeviLauncher Myanmar Unicode Native Mod (Minecraft Bedrock 1.26.60–1.26.66).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

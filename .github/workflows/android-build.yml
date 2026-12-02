@@ -1,0 +1,72 @@
+name: Build Myanmar Unicode Mod (Android arm64-v8a)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK, CMake, and Ninja
+        run: |
+          sdkmanager "platforms;android-28" "ndk;28.2.13676358" "cmake;3.22.1"
+          sudo apt-get update
+          sudo apt-get install -y ninja-build pkg-config
+
+      - name: Configure and Run Host Tests + Config Generation
+        run: |
+          cmake -S . -B build-host -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-host --target levi_generate_config shaping_test font_test config_test
+          ctest --test-dir build-host --output-on-failure
+
+      - name: Configure Android ARM64 Build (C++20 + HarfBuzz + FreeType + Preloader)
+        run: |
+          NDK_HOME="${ANDROID_HOME}/ndk/28.2.13676358"
+          cmake -S . -B build-arm64-v8a -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="${NDK_HOME}/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-28 \
+            -DANDROID_STL=c++_shared \
+            -DLEVI_PACKAGE_CONFIG_DIR="${PWD}/build-host/generated-config"
+
+      - name: Compile Native Mod, Link Libraries, and Create .levipack
+        run: |
+          cmake --build build-arm64-v8a --target levi_package
+
+      - name: Validate Package Structure and Contents
+        run: |
+          python3 scripts/validate_levipack.py build-arm64-v8a/myanmar_unicode-0.1.0-arm64-v8a.levipack
+          ls -lh build-arm64-v8a/myanmar_unicode-0.1.0-arm64-v8a.levipack
+
+      - name: Upload GitHub Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: myanmar_unicode-0.1.0-arm64-v8a
+          path: build-arm64-v8a/myanmar_unicode-0.1.0-arm64-v8a.levipack
+          if-no-files-found: error
+
+      - name: Publish Release Asset on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build-arm64-v8a/myanmar_unicode-0.1.0-arm64-v8a.levipack
