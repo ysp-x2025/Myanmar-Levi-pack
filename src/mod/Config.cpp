@@ -80,7 +80,9 @@ ModConfig parseAndMigrateConfigJson(const nlohmann::json &rawJson, bool *wasMigr
     ModConfig parsed = pl::reflection::deserialize<ModConfig>(merged, defaults);
     ModConfig sanitized = sanitizeConfig(parsed);
 
-    if (pl::reflection::serialize(sanitized) != rawJson) {
+    const nlohmann::json serializedJson =
+        nlohmann::json::parse(pl::reflection::serialize(sanitized).dump());
+    if (serializedJson != rawJson) {
         repaired = true;
     }
     if (wasMigratedOrRepaired) {
